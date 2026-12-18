@@ -35,7 +35,8 @@
 - **Leaderboard:** top 10 scores per difficulty with name entry, stored in your browser.
 - **Plays anywhere:** keyboard, Xbox controller (with rumble), or touch on phones and tablets in portrait or landscape.
 - **Modern rules:** 7-bag randomizer, hold piece, ghost piece, wall kicks, lock delay, back-to-back bonuses, combos and perfect clears.
-- **Zero build step:** one `index.html`; three.js and the font load from a CDN.
+- **Installable app:** add it to your desktop or phone home screen and play offline after the first visit.
+- **No build step:** the game is one `index.html`; three.js and the font load from a CDN and are cached for offline play.
 
 <p align="center"><img src="assets/divider.svg" width="640" alt=""></p>
 
@@ -90,11 +91,25 @@ Base points are multiplied by your **level** and the **difficulty multiplier**. 
 
 <p align="center"><img src="assets/divider.svg" width="640" alt=""></p>
 
+## 📲 Install as an app
+
+AURUM is a Progressive Web App, so it installs like a native app and opens in its own window.
+
+| Device | How to install |
+|:--|:--|
+| Windows, macOS, Linux (Chrome, Edge) | Click **INSTALL APP** on the title screen, or the install icon in the address bar |
+| Android (Chrome) | Tap **INSTALL APP** on the title screen, or menu → *Install app* |
+| iPhone / iPad (Safari) | Tap *Share* → *Add to Home Screen* |
+
+Installing needs the game served over **HTTPS** (GitHub Pages works) or from `localhost`; it won't install when opened straight from a file. After the first visit it works offline. When you update the game, bump the `V` version in `sw.js` so installed copies refresh.
+
+<p align="center"><img src="assets/divider.svg" width="640" alt=""></p>
+
 ## 🚀 Run it yourself
 
 <a id="run-it-yourself"></a>
 
-Open `index.html` in a modern browser. It needs an internet connection to load three.js and the font.
+Open `index.html` in a modern browser. The first load needs an internet connection for three.js and the font (the installed app caches them). Installing and offline play only work from `https://` or `localhost`.
 
 For a local server:
 
@@ -109,7 +124,10 @@ python3 -m http.server 8000
 
 ```
 .
-├── index.html        # the whole game
+├── index.html               # the whole game
+├── manifest.webmanifest     # app name, colors, icons
+├── sw.js                    # service worker (offline cache)
+├── icons/                   # app icons (192, 512, maskable, Apple touch)
 ├── README.md
 └── assets/
     ├── banner.svg    # animated header
@@ -120,6 +138,8 @@ python3 -m http.server 8000
 
 [three.js](https://threejs.org/) r128 (WebGL, PBR materials, bloom post-processing), the Web Audio API for sound, the Gamepad API for controllers, and plain JavaScript.
 
+## 📄 License
 
+Add your license here (for example, an MIT `LICENSE` file).
 
 <p align="center"><sub>Stack gold. Clear lines. Chase the top of the board.</sub></p>
