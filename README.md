@@ -120,8 +120,6 @@ python3 -m http.server 8000
 
 [three.js](https://threejs.org/) r128 (WebGL, PBR materials, bloom post-processing), the Web Audio API for sound, the Gamepad API for controllers, and plain JavaScript.
 
-## 📄 License
 
-Add your license here (for example, an MIT `LICENSE` file).
 
 <p align="center"><sub>Stack gold. Clear lines. Chase the top of the board.</sub></p>
