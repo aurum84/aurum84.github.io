@@ -8,7 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="A luxury 3D falling-block puzzle. Keyboard, touch and Xbox controller support.">
 <meta name="theme-color" content="#07070b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💎%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="AURUM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -67,6 +71,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;background:rad
  #hold,#next{width:50px}#L{left:max(10px,env(safe-area-inset-left))}#R{right:max(10px,env(safe-area-inset-right))}
  #t{font-size:40px}#ov{gap:6px}#msg{margin-top:4px}.help{display:none}#lb{max-height:26vh}
 }
+#inst{display:none;padding:10px 20px;border-radius:10px;border:1px solid var(--gold);background:rgba(216,180,106,.2);color:var(--cream);font:700 12px Cinzel,serif;letter-spacing:.18em}
+.ih{display:none;font:12px system-ui,sans-serif;letter-spacing:.08em;opacity:.7}
 </style>
 </head>
 <body>
@@ -94,6 +100,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;background:rad
  <div id="nm"><span>YOU MADE THE LEADERBOARD</span><input id="nin" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR NAME"><button id="nsv">SAVE</button><button id="nsk">SKIP</button></div>
  <div id="lb"></div>
  <p id="pad"></p>
+ <button id="inst">INSTALL APP</button>
+ <p id="ios" class="ih">To install: tap Share, then Add to Home Screen.</p>
  <p class="help">Controller: D-pad or left stick to move, down to soft drop, up or RT to hard drop, A to rotate right, B to rotate left, X / LB / Y to hold, Menu to pause.<br>Keyboard: arrows or WASD to move, Up / X rotate, Z rotate left, Space hard drop, C hold, P pause, G ghost on/off, M mute. Choose difficulty on the start screen.</p>
  <p class="help th">Touch: ◀ ▶ move, ▼ soft drop, ↻ ↺ rotate, DROP hard drop, HOLD swap piece, II pause. Tap ◀ ▶ above to change difficulty.</p>
 </div>
@@ -337,6 +345,7 @@ function ov(){
  $('msg').innerHTML=isTouch?'Tap <b>anywhere</b> to '+(state==='pause'?'resume':state==='over'?'play again':'begin'):state==='pause'?'Press <b>Menu</b> or <b>P</b> to resume':'Press <b>A</b> or <b>Enter</b> to '+(state==='over'?'play again':'begin');
  const ask=state==='over'&&!named&&qualifies();if(ask&&!naming){naming=true;let n='PLAYER';try{n=localStorage.getItem('aurum-name')||n}catch(e){}$('nin').value=n;if(!isTouch)setTimeout(()=>{$('nin').focus();$('nin').select()},60)}if(!ask)naming=false;
  const lbOn=state==='title'||state==='over';$('nm').style.display=naming?'flex':'none';$('lb').style.display=lbOn?'block':'none';if(lbOn)renderLB();
+ $('inst').style.display=(deferred&&state==='title')?'inline-block':'none';$('ios').style.display=(iosHint&&state==='title')?'block':'none';
 }
 
 /* ---------- leaderboard + touch ---------- */
@@ -350,7 +359,7 @@ function saveName(){if(!naming)return;const n=($('nin').value.trim().toUpperCase
  const a=getLB(),l=a[dI]=a[dI]||[];lastId=Date.now();l.push({n,s:score,l:lines,lv:level,id:lastId});l.sort((x,y)=>y.s-x.s);a[dI]=l.slice(0,10);try{localStorage.setItem(LBK,JSON.stringify(a))}catch(e){}
  named=true;overAt=performance.now();$('nin').blur();ov()}
 $('nsv').onclick=saveName;$('nsk').onclick=()=>{named=true;overAt=performance.now();ov()};
-$('ov').addEventListener('click',e=>{const a=e.target.closest('[data-d]');if(a){diffStep(+a.dataset.d);return}if(e.target.closest('#nm,#lb'))return;snd(500,.03,'triangle',.02);act('start')});
+$('ov').addEventListener('click',e=>{const a=e.target.closest('[data-d]');if(a){diffStep(+a.dataset.d);return}if(e.target.closest('#nm,#lb,#inst'))return;snd(500,.03,'triangle',.02);act('start')});
 const rel=e=>{const b=e.target.closest('[data-k]');if(!b)return;b.classList.remove('on');if(b.dataset.k in kh)kh[b.dataset.k]=0};
 $('tc').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();b.classList.add('on');const k=b.dataset.k;if(k in kh){kh[k]=1;try{b.setPointerCapture(e.pointerId)}catch(x){}}else act(k)});
 $('tc').addEventListener('pointerup',rel);$('tc').addEventListener('pointercancel',rel);
@@ -358,6 +367,14 @@ addEventListener('contextmenu',e=>{if(isTouch)e.preventDefault()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){kh.left=kh.right=kh.down=0;if(state==='play'){state='pause';ov()}}});
 addEventListener('touchstart',()=>{if(!isTouch){isTouch=true;document.body.classList.add('touch');resize();ov()}},{passive:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
+
+/* ---------- install as app (PWA) ---------- */
+let deferred=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const iosHint=!standalone&&(/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ov()});
+addEventListener('appinstalled',()=>{deferred=null;ov()});
+$('inst').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(x){}deferred=null;ov()};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---------- render ---------- */
 function render(dt,t){
